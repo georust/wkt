@@ -957,6 +957,9 @@ mod tests {
     fn invalid_number() {
         let msg = <Wkt<f64>>::from_str("POINT (10 20.1A)").unwrap_err();
         assert_eq!(msg, ParseError::InvalidNumber);
+
+        let msg = <Wkt<f64>>::from_str("POINT (+-10 20)").unwrap_err();
+        assert_eq!(msg, ParseError::InvalidNumber);
     }
 
     #[test]
