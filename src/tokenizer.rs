@@ -104,9 +104,11 @@ where
                 let start = self.i;
                 let end = self.read_until_break();
                 let number = &input[start..end];
+                // Only one sign is allowed, so `+-1` and `++1` are not numbers.
+                let second_sign = c == b'+' && number.starts_with(['+', '-']);
                 match number.parse::<T>() {
-                    Ok(parsed_num) => Token::Number(parsed_num),
-                    Err(_) => {
+                    Ok(parsed_num) if !second_sign => Token::Number(parsed_num),
+                    _ => {
                         log::warn!(
                             "Failed to parse input: '{}' as {}",
                             number,
@@ -202,6 +204,15 @@ fn test_tokenizer_1number_plus() {
     let tokens: Result<Vec<Token<f64>>, _> = Tokens::from_str(test_str).collect();
     let tokens = tokens.unwrap();
     assert_eq!(tokens, vec![Token::Number(4.2)]);
+}
+
+#[test]
+fn test_tokenizer_number_two_signs() {
+    // A number has at most one sign.
+    for test_str in ["+-4.2", "++4.2", "-+4.2", "--4.2", "+-inf"] {
+        let tokens: Result<Vec<Token<f64>>, _> = Tokens::from_str(test_str).collect();
+        assert_eq!(tokens.unwrap_err(), ParseError::InvalidNumber, "{test_str}");
+    }
 }
 
 #[test]
